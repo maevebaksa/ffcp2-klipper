@@ -79,6 +79,10 @@ if [[ -n ${3:-} ]]; then
     cp .config "$dest/katapult.config"
     cp scripts/flashtool.py "$here/katapult.lock" "$here/KATAPULT.md" "$dest/"
     python3 "$here/tests/pair.py" "$boot" "$dest"
-    tar --exclude='.git' --exclude='./out' --exclude='./.config*' \
-        --exclude='__pycache__' --exclude='*.pyc' -czf "$dest/katapult-source.tar.gz" .
+    if [[ -d .git ]]; then
+        git archive "$pin" | gzip -n > "$dest/katapult-source.tar.gz"
+    else
+        tar --exclude='.git' --exclude='./out' --exclude='./.config*' \
+            --exclude='__pycache__' --exclude='*.pyc' -czf "$dest/katapult-source.tar.gz" .
+    fi
 fi

@@ -1,6 +1,8 @@
 # FlashForge Creator Pro 2 on current Klipper
 
-This port targets the stock STM32F407 board with an 8 MHz crystal, SPI3 ADS1118 and two independent X carriages. Based on [Christoph Nelles' ffcp2 branch](https://github.com/eazrael/klipper/tree/67413c2dae0a91620963de313af2d6418f3f96cc). It keeps the FFCP2 files here and builds them into a fresh Klipper checkout. The release baseline is v0.14.0. See [upstream.lock](upstream.lock) for the exact tested master revision.
+**Raspberry Pi setup** — Follow [KIAUH and Moonraker updates](UPDATES.md) to install the full `klipper` branch, get matched firmware and optionally enable idle maintenance. Keep `main` for development.
+
+This port targets the stock STM32F407 board with an 8 MHz crystal, SPI3 ADS1118 and two independent X carriages. Based on [Christoph Nelles' ffcp2 branch](https://github.com/eazrael/klipper/tree/67413c2dae0a91620963de313af2d6418f3f96cc). The main branch keeps the FFCP2 files here and builds them into a fresh Klipper checkout. The release baseline is v0.14.0. See [upstream.lock](upstream.lock) for the exact tested master revision.
 
 **Experimental.** Compilation and offline tests cannot establish safe travel, temperature accuracy, heater wiring or UART operation on your board. Start with the sensor-only configuration and the heating elements physically disconnected. Always disconnect power before opening the base or changing wiring. Keep the stock LCD disconnected from the controller because its SPI lines are shared with the thermal ADC.
 
@@ -56,7 +58,7 @@ All options require the matching Klippy module. Installing one replaces the orig
 
 ## Maintenance and local tests
 
-The workflow checks Klipper master daily at 08:27 UTC and builds on push to main, pull requests or manual dispatch. It pins all three Klipper builds to one SHA and uses a separately pinned Katapult revision. A separate job updates upstream.lock only after a successful build and artifact upload on main. Requires Actions and permission for the workflow token to push that file. Failures keep the last tested pin. It never connects to a printer. Keep each working artifact for rollback, as GitHub expires old artifacts. Run the workflow manually to regenerate an expired artifact. Apply updates to an idle machine manually. Do not let an unrelated updater overwrite the host module.
+The workflow checks Klipper master daily at 08:27 UTC and builds on push to main, pull requests or manual dispatch. It pins all three Klipper builds to one SHA and uses a separately pinned Katapult revision. A separate job updates upstream.lock only after a successful build and artifact upload on main. Requires Actions and permission for the workflow token to push that file. Failures keep the last tested pin. It never connects to a printer. Keep each working artifact for rollback, as GitHub expires old artifacts. Run the workflow manually to regenerate an expired artifact. Apply updates through the tested branch while idle. MCU installation remains a supervised step.
 
 For a local build on Ubuntu 24.04, in this repository, use a **disposable** pair of checkouts. build.sh runs make distclean and edits the supplied tree.
 ```bash

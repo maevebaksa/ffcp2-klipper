@@ -1,0 +1,7 @@
+[Unit]
+Description=FFCP2 software updates through local Moonraker
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/klipper/ffcp2/host/maintenance.py --apply
+TimeoutStartSec=2h
