@@ -20,7 +20,7 @@ jobs:
       sha: ${{ steps.klipper.outputs.sha }}
       build: ${{ steps.klipper.outputs.build }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - id: klipper
@@ -42,10 +42,10 @@ jobs:
     env:
       KLIPPER_SHA: ${{ needs.resolve.outputs.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: Klipper3d/klipper
           ref: ${{ needs.resolve.outputs.sha }}
@@ -61,7 +61,7 @@ jobs:
           python3 -m pip install -r klipper/scripts/klippy-requirements.txt
           bash build.sh klipper dist
           bash package.sh klipper dist "$KLIPPER_SHA"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: FFCP2-${{ needs.resolve.outputs.sha }}
           path: dist
@@ -73,7 +73,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: main
       - name: Record the last tested Klipper revision
