@@ -1,0 +1,91 @@
+name: FFCP2 Klipper
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "27 8 * * *"
+
+permissions:
+  contents: read
+concurrency:
+  group: ffcp2-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    outputs:
+      sha: ${{ steps.klipper.outputs.sha }}
+      build: ${{ steps.klipper.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: klipper
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha=$(git ls-remote --exit-code https://github.com/Klipper3d/klipper.git refs/heads/master | cut -f1)
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Klipper target $sha" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$GITHUB_EVENT_NAME" != schedule || "$sha" != "$(cat upstream.lock)" ]]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+  build:
+    needs: resolve
+    if: needs.resolve.outputs.build == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      KLIPPER_SHA: ${{ needs.resolve.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Klipper3d/klipper
+          ref: ${{ needs.resolve.outputs.sha }}
+          path: klipper
+          persist-credentials: false
+      - name: Build both transports and run offline tests
+        run: |
+          test "$(git -C klipper rev-parse HEAD)" = "$KLIPPER_SHA"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi libnewlib-dev python3-venv python3-dev libffi-dev
+          python3 -m venv "$RUNNER_TEMP/venv"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          python3 -m pip install -r klipper/scripts/klippy-requirements.txt
+          bash build.sh klipper dist
+          bash package.sh klipper dist "$KLIPPER_SHA"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FFCP2-${{ needs.resolve.outputs.sha }}
+          path: dist
+          if-no-files-found: error
+  promote:
+    needs: [resolve, build]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Record the last tested Klipper revision
+        env:
+          KLIPPER_SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          [[ "$(git rev-parse HEAD)" = "$GITHUB_SHA" ]] || exit 0
+          [[ "$KLIPPER_SHA" =~ ^[0-9a-f]{40}$ ]]
+          printf '%s\n' "$KLIPPER_SHA" > upstream.lock
+          git diff --quiet -- upstream.lock && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add upstream.lock
+          git commit -m "Track tested Klipper $KLIPPER_SHA"
+          git push origin HEAD:main
