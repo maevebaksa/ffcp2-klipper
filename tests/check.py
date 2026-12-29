@@ -24,12 +24,17 @@ else:
     assert cfg['SERIAL_BAUD'] == 250000 and 'RESERVE_PINS_USB' not in cfg
 build = (folder / 'build.config').read_text().splitlines()
 assert 'CONFIG_STM32_CLOCK_REF_8M=y' in build
-assert 'CONFIG_STM32_FLASH_START_0000=y' in build
+offset = 0x8000 if target == 'katapult-uart' else 0
+base = 0x08000000 + offset
+assert f'CONFIG_STM32_FLASH_START_{offset:04X}=y' in build
+assert f'CONFIG_FLASH_APPLICATION_ADDRESS={base:#x}' in build
+if offset:
+    assert 'CONFIG_HAVE_BOOTLOADER_REQUEST=y' in build
 binary = (folder / 'klipper.bin').read_bytes()
 sp, reset = struct.unpack_from('<II', binary)
 assert 0x20000000 < sp <= 0x20020000 and reset % 2 == 1
-assert 0x08000000 <= reset < 0x08000000 + len(binary)
-assert len(binary) < 512 * 1024
+assert base <= reset < base + len(binary)
+assert len(binary) + offset < 512 * 1024
 
 sys.path.insert(0, str(tree / 'klippy'))
 from extras import ads1118 as adc
@@ -62,8 +67,9 @@ assert abs(samples[0][2] - 200) < .2 and 14 < samples[1][2] < 16
 for index, value in [(1, 1200), (2, -300), (1, 32767), (0, 100*128)]:
     inject(index, value)
 assert len(errors) == 5 and len(samples) == 2
+profile = 'uart' if offset else target
 cmd = [sys.executable, str(tree/'klippy/klippy.py'),
-       str(here.parent/'config'/f'{target}.cfg'), '-i', str(here/'smoke.gcode'),
+       str(here.parent/'config'/f'{profile}.cfg'), '-i', str(here/'smoke.gcode'),
        '-o', str(folder/'debug.dat'), '-d', str(dictionary)]
 run = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                      text=True, timeout=80)
@@ -78,7 +84,7 @@ if (run.returncode or any(x in log for x in
     sys.exit(log)
 (folder/'debug.dat').unlink()
 print(target, len(binary), "bytes, protocol, thermocouples and IDEX tests passed")
-if target == 'uart':
+if profile == 'uart':
     cmd[2] = str(here.parent/'config/check-sensors.cfg')
     cmd[4] = '/dev/null'
     run = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,

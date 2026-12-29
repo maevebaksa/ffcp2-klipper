@@ -25,10 +25,13 @@ Download the artifact from the last successful **build** job in [Actions](https:
 
 | Link | Firmware | Final printer configuration |
 | --- | --- | --- |
-| J2 UART1 | uart/klipper.bin | config/uart.cfg |
+| J2 UART1, direct SWD | uart/klipper.bin | config/uart.cfg |
 | USB-B PA11/PA12 | usb/klipper.bin | config/usb.cfg with your real /dev/serial/by-id path |
+| J2 UART1, Katapult first install | katapult-uart/first-install-swd.bin | config/uart.cfg |
 
-Both require the matching Klippy module. These builds use zero bootloader offset. Installing one replaces the original bootloader and application. **Back up and verify the original flash and recovery procedure first.** Do not assume a backup is restorable. Stop if the board differs, readout is protected, or recovery is uncertain. See the [original guide](https://wiki.evilazrael.de/en/flashforge-creator-pro-2) and [reported recovery problem](https://www.fpaynter.com/2024/10/klipperizing-my-flashforge-creator-pro-2-3d-printer/).
+For **[Katapult over UART](KATAPULT.md)** use the combined image on J3 first. Later updates use only `katapult-uart/klipper.bin` via J2 at a 32 KiB application offset. Direct USB and UART binaries use zero offset and will not work as Katapult applications.
+
+All options require the matching Klippy module. Installing one replaces the original bootloader and application. **Back up and verify the original flash and recovery procedure first.** Do not assume a backup is restorable. Stop if the board differs, readout is protected, or recovery is uncertain. See the [original guide](https://wiki.evilazrael.de/en/flashforge-creator-pro-2) and [reported recovery problem](https://www.fpaynter.com/2024/10/klipperizing-my-flashforge-creator-pro-2-3d-printer/).
 
 1. From the artifact folder, extract `klipper-ffcp2.tar.gz` to an empty directory. It contains full patched source. On an existing Pi installation you can instead use an exact matching upstream checkout and copy the supplied `ads1118.py` to its `klippy/extras/` after backing up your previous installation. The stock MCU firmware cannot read these probes. Do not mix this driver with eazrael's older MCU protocol.
 2. For a separate Pi checkout, the following example assumes an existing Klipper virtual environment. Point your Klipper service at the new checkout, preserving its existing config, log and socket arguments. Keep the old service path for rollback.
@@ -53,9 +56,9 @@ Both require the matching Klippy module. These builds use zero bootloader offset
 
 ## Maintenance and local tests
 
-The workflow checks Klipper master daily at 08:27 UTC and builds on push to main, pull requests or manual dispatch. It pins both builds to one SHA. A separate job updates upstream.lock only after a successful build and artifact upload on main. Requires Actions and permission for the workflow token to push that file. Failures keep the last tested pin. It never connects to a printer. Keep each working artifact for rollback, as GitHub expires old artifacts. Run the workflow manually to regenerate an expired artifact. Apply updates to an idle machine manually. Do not let an unrelated updater overwrite the host module.
+The workflow checks Klipper master daily at 08:27 UTC and builds on push to main, pull requests or manual dispatch. It pins all three Klipper builds to one SHA and uses a separately pinned Katapult revision. A separate job updates upstream.lock only after a successful build and artifact upload on main. Requires Actions and permission for the workflow token to push that file. Failures keep the last tested pin. It never connects to a printer. Keep each working artifact for rollback, as GitHub expires old artifacts. Run the workflow manually to regenerate an expired artifact. Apply updates to an idle machine manually. Do not let an unrelated updater overwrite the host module.
 
-For a local build on Ubuntu 24.04, in this repository, use a **disposable** checkout. build.sh runs make distclean and edits the supplied tree.
+For a local build on Ubuntu 24.04, in this repository, use a **disposable** pair of checkouts. build.sh runs make distclean and edits the supplied tree.
 ```bash
 sudo apt-get install build-essential python3-dev python3-venv libffi-dev gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi libnewlib-dev
 git clone https://github.com/Klipper3d/klipper.git klipper
@@ -63,7 +66,9 @@ git -C klipper checkout --detach "$(cat upstream.lock)"
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r klipper/scripts/klippy-requirements.txt
-bash build.sh klipper dist
+git clone https://github.com/Arksine/katapult.git katapult
+git -C katapult checkout --detach "$(cat katapult.lock)"
+bash build.sh klipper dist katapult
 bash package.sh klipper dist "$(git -C klipper rev-parse HEAD)"
 ```
 

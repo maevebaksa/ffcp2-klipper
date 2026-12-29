@@ -4,6 +4,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 tree=$(cd "${1:?supply Klipper source directory}" && pwd)
 out=$(mkdir -p "${2:?supply output directory}" && cd "$2" && pwd)
+if [[ -n ${3:-} ]]; then boot=$(cd "$3" && pwd); fi
 cd "$tree"
 test -f klippy/klippy.py
 test -f src/stm32/Kconfig
@@ -29,16 +30,22 @@ mkdir "$tmp/board"
 touch "$tmp/board/irq.h"
 cc -std=gnu11 -O2 -I"$tmp" -Isrc "$here/tests/scan.c" -o "$tmp/scan"
 "$tmp/scan"
-for target in usb uart; do
+targets=(usb uart)
+if [[ -n ${3:-} ]]; then targets+=(katapult-uart); fi
+for target in "${targets[@]}"; do
     if [[ -f .config ]]; then make distclean; fi
     cat > .config <<'CONFIG'
 CONFIG_MACH_STM32=y
 CONFIG_MACH_STM32F407=y
 CONFIG_LOW_LEVEL_OPTIONS=y
 CONFIG_STM32_CLOCK_REF_8M=y
-CONFIG_STM32_FLASH_START_0000=y
 CONFIG_WANT_THERMOCOUPLE=y
 CONFIG
+    if [[ $target == katapult-uart ]]; then
+        echo CONFIG_STM32_FLASH_START_8000=y >> .config
+    else
+        echo CONFIG_STM32_FLASH_START_0000=y >> .config
+    fi
     if [[ $target == usb ]]; then
         echo CONFIG_STM32_USB_PA11_PA12=y >> .config
     else
@@ -52,3 +59,26 @@ CONFIG
     cp .config "$out/$target/build.config"
     python3 "$here/tests/check.py" "$tree" "$out" "$target"
 done
+
+if [[ -n ${3:-} ]]; then
+    cd "$boot"
+    pin=$(cat "$here/katapult.lock")
+    [[ "$pin" =~ ^[0-9a-f]{40}$ ]]
+    if [[ -e .git ]]; then
+        test "$(git rev-parse HEAD)" = "$pin"
+        git diff --quiet HEAD --
+    else
+        # GitHub source tarballs have no .git directory.
+        test "$(cat .version)" = "$pin"
+    fi
+    if [[ -f .config ]]; then make distclean; fi
+    cp "$here/katapult.config" .config
+    make olddefconfig
+    make -j4
+    dest="$out/katapult-uart"
+    cp .config "$dest/katapult.config"
+    cp scripts/flashtool.py "$here/katapult.lock" "$here/KATAPULT.md" "$dest/"
+    python3 "$here/tests/pair.py" "$boot" "$dest"
+    tar --exclude='.git' --exclude='./out' --exclude='./.config*' \
+        --exclude='__pycache__' --exclude='*.pyc' -czf "$dest/katapult-source.tar.gz" .
+fi

@@ -2,3 +2,4 @@ klipper/
 .venv/
 dist/
 __pycache__/
+katapult/

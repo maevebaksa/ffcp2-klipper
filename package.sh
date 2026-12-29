@@ -9,6 +9,12 @@ for mode in usb uart; do
     test -s "$out/$mode/klipper.bin"
     test -s "$out/$mode/test.log"
 done
+if [[ -d "$out/katapult-uart" ]]; then
+    for file in first-install-swd.bin klipper.bin test.log katapult-source.tar.gz flashtool.py; do
+        test -s "$out/katapult-uart/$file"
+    done
+fi
+cp "$here/KATAPULT.md" "$out/"
 cp -r "$here/config" "$here/README.md" "$here/COPYING" "$out/"
 cp "$tree/klippy/extras/ads1118.py" "$out/"
 printf '%s\n' "$sha" > "$out/upstream.lock"
