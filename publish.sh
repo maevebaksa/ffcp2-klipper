@@ -30,7 +30,8 @@ for mode in usb uart katapult-uart; do
     cp "$dist/$mode"/{klipper.bin,klipper.dict,build.config} "$ff/firmware/$mode/"
 done
 cp "$dist/katapult-uart"/{first-install-swd.bin,flashtool.py,katapult.config,katapult.lock,katapult-source.tar.gz} "$ff/firmware/katapult-uart/"
-(cd "$ff/firmware" && find . -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+(cd "$ff/firmware" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+ sha256sum --quiet -c SHA256SUMS)
 # Create a snapshot without running any code from the downloaded artifact.
 tree=$(
     export GIT_INDEX_FILE="$tmp/index" GIT_DIR="$(git rev-parse --absolute-git-dir)"
