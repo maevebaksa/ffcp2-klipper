@@ -2,7 +2,7 @@
 
 [Download the combined ZIP](https://github.com/maevebaksa/ffcp2-klipper/raw/refs/heads/main/orcaslicer/FFCP2-Orca-Klipper.zip) for OrcaSlicer 2.5.5. One printer family includes both nozzle sizes and all three plate modes. Rafts and brims are off. A one-loop skirt primes the nozzle.
 
-![Rendered FFCP2 display bed with T1 at left, T0 at right and 10 mm grid](bed/preview.jpg)
+![FFCP2 bed with a plain 10 mm grid](bed/preview.jpg)
 
 ## Set up a plate
 
@@ -30,7 +30,7 @@ Orca numbers the slots from 1. Slot 1 is Klipper T0 on the right. Slot 2 is T1 o
 
 ## Bed and motion
 
-Both nozzle variants include a [bed STL](bed/FFCP2.stl) and [SVG surface](bed/FFCP2.svg). If either is missing after import, download these two files and select them under the printer's printable-area settings as Model and Texture. Keep the existing printable area. The display model uses an approximate 231 × 154 mm plate centered on the shared 198 × 148 mm region. The surface marks the center, a 10 mm grid, left/right tool labels and three screw positions from [printer_hw.cfg](../config/printer_hw.cfg). The plate outline, edge details, thickness and knobs are illustrative. Do not use the STL for manufacturing.
+Both nozzle variants include a [bed STL](bed/FFCP2.stl) and [SVG surface](bed/FFCP2.svg). If either is missing after import, download these two files and select them under the printer's printable-area settings as Model and Texture. Keep the existing printable area. The display model uses an approximate 231 × 154 mm plate centered on the shared 198 × 148 mm region. The 10 mm grid has a slightly heavier line every 50 mm. The plate outline, edge details, thickness and knobs are illustrative. Do not use the STL for manufacturing.
 
 The presets use [the repository macros](../config/macros.cfg) for homing, heating, tool selection, fans and shutdown. Parallel starts first call `START_PRINT` in independent mode with T0. After T1 reaches temperature, the slicer positions the two heads and issues Klipper's `SET_DUAL_CARRIAGE` and `SYNC_EXTRUDER_MOTION` commands. This preserves full-bed coordinates for Orca's previews. The separate manual COPY and MIRROR macros use a different origin. Do not run them before these jobs. No firmware edits are needed.
 
