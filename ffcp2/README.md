@@ -50,7 +50,7 @@ All options require the matching Klippy module. Installing one replaces the orig
 
 ## Slicer and controls
 
-[Download OrcaSlicer presets](https://github.com/maevebaksa/ffcp2-klipper/raw/refs/heads/main/orcaslicer/FFCP2-Orca-Klipper.zip) for both nozzle sizes or view the [import and upgrade instructions](orcaslicer/README.md). Choose a material under Filament and a quality under Process. All included processes have rafts off.
+[Download OrcaSlicer presets](https://github.com/maevebaksa/ffcp2-klipper/raw/refs/heads/main/orcaslicer/FFCP2-Orca-Klipper.zip) for both nozzle sizes or view the [import and upgrade instructions](orcaslicer/README.md). Right-click the plate mode icon to choose Primary (independent IDEX), Copy or Mirror. The bundle includes the 3D bed, surface texture and raft-free processes. The following manual macro examples use a separate coordinate convention for synchronized printing.
 
 - T0 is right, T1 is left. Use relative extrusion (M83). X homing returns to T0 and restores independent extrusion. M106/M107 support P0 and P1. G12 wipes the active independent tool. Automatic wiping defaults off.
 - The original full-relative coordinate convention is retained. Parks are X251 and X-23. With a 38 mm separation, the shared theoretical X interval is 15 to 213 mm before trim. Check physical bed edges and clips. Travel limits include parking space.
