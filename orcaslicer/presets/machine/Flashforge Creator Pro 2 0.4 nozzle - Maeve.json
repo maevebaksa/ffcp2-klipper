@@ -1,13 +1,13 @@
 {
   "type": "machine",
-  "name": "FFCP2 Klipper 0.6 nozzle",
+  "name": "Flashforge Creator Pro 2 0.4 nozzle - Maeve",
   "from": "User",
   "version": "2.5.5.0",
   "inherits": "",
   "is_custom_defined": "1",
-  "printer_settings_id": "FFCP2 Klipper 0.6 nozzle",
+  "printer_settings_id": "Flashforge Creator Pro 2 0.4 nozzle - Maeve",
   "printer_model": "FFCP2 Klipper",
-  "printer_variant": "0.6",
+  "printer_variant": "0.4",
   "printer_technology": "FFF",
   "gcode_flavor": "klipper",
   "use_relative_e_distances": "1",
@@ -26,16 +26,16 @@
     "Direct Drive"
   ],
   "nozzle_diameter": [
-    "0.6",
-    "0.6"
+    "0.4",
+    "0.4"
   ],
   "min_layer_height": [
-    "0.15",
-    "0.15"
+    "0.08",
+    "0.08"
   ],
   "max_layer_height": [
-    "0.45",
-    "0.45"
+    "0.32",
+    "0.32"
   ],
   "printable_area": [
     "15x0",
@@ -44,10 +44,10 @@
     "15x148"
   ],
   "printable_height": "150",
-  "default_print_profile": "FFCP2 0.6 - Standard 0.18 mm",
+  "default_print_profile": "FFCP2 0.4 - Standard 0.18 mm",
   "default_filament_profile": [
-    "Flashforge PLA @ FFCP2 0.6",
-    "Flashforge PLA @ FFCP2 0.6"
+    "Flashforge PLA @ FFCP2 0.4",
+    "Flashforge PLA @ FFCP2 0.4"
   ],
   "machine_start_gcode": "M140 S0\nM104 S0\nG90\nM83\n; FFCP2 plate {imex_mode} / X {first_layer_print_min[0]} to {first_layer_print_max[0]}\n{if imex_mode == \"primary\"}\nSTART_PRINT BED_TEMP={bed_temperature_initial_layer_single} EXTRUDER_TEMP={nozzle_temperature_initial_layer[initial_extruder]} START_EXTRUDER={initial_extruder} IDEX_MODE=IDEX\n{elsif imex_mode == \"Copy\" or imex_mode == \"Mirror\"}\n{if initial_extruder != 0}\n{FFCP2_ASSIGN_OBJECTS_TO_FIRST_FILAMENT_T0}\n{elsif nozzle_temperature_initial_layer[0] != nozzle_temperature_initial_layer[1] or nozzle_temperature[0] != nozzle_temperature[1]}\n{FFCP2_MATCH_BOTH_NOZZLE_TEMPERATURES}\n{elsif first_layer_print_min[0] < (imex_mode == \"Mirror\" ? 134 : 114) or first_layer_print_max[0] > 213}\n{FFCP2_MOVE_MODEL_AND_SKIRT_INSIDE_RIGHT_ZONE}\n{elsif first_layer_print_size[0] > 75}\n{FFCP2_MAX_FIRST_LAYER_WIDTH_75MM_INCLUDING_SKIRT}\n{else}\n; Home and heat T0 in independent mode, preserving full-bed coordinates.\nSTART_PRINT BED_TEMP={bed_temperature_initial_layer_single} EXTRUDER_TEMP={nozzle_temperature_initial_layer[0]} START_EXTRUDER=0 IDEX_MODE=IDEX\nM109 T1 S{nozzle_temperature_initial_layer[0]}\nG90\nSET_DUAL_CARRIAGE CARRIAGE=1 MODE=PRIMARY\n{if imex_mode == \"Copy\"}\nG1 X15 F4800\nSET_DUAL_CARRIAGE CARRIAGE=0 MODE=PRIMARY\nG1 X114 F4800\nSET_DUAL_CARRIAGE CARRIAGE=1 MODE=COPY\n{else}\nG1 X94 F4800\nSET_DUAL_CARRIAGE CARRIAGE=0 MODE=PRIMARY\nG1 X134 F4800\nSET_DUAL_CARRIAGE CARRIAGE=1 MODE=MIRROR\n{endif}\nSYNC_EXTRUDER_MOTION EXTRUDER=extruder1 MOTION_QUEUE=extruder\n{endif}\n{else}\n{FFCP2_SELECT_PRIMARY_COPY_OR_MIRROR}\n{endif}\nM83",
   "machine_end_gcode": "END_PRINT",
@@ -56,16 +56,16 @@
   "before_layer_change_gcode": ";BEFORE_LAYER_CHANGE\n;[layer_z]\nG92 E0",
   "change_filament_gcode": "{if imex_mode == \"primary\"}\nT{next_extruder}\n{if not ooze_prevention}M109 T{next_extruder} S{new_filament_temp}{endif}\n{if layer_num >= close_fan_the_first_x_layers[next_extruder]}M106 P{next_extruder} S{round(fan_min_speed[next_extruder] * 2.55)}{else}M106 P{next_extruder} S0{endif}\n{endif}",
   "retraction_length": [
-    "1",
-    "1"
+    "2.7",
+    "2.7"
   ],
   "retraction_speed": [
-    "30",
-    "30"
+    "35",
+    "35"
   ],
   "deretraction_speed": [
-    "30",
-    "30"
+    "35",
+    "35"
   ],
   "retract_length_toolchange": [
     "2",
