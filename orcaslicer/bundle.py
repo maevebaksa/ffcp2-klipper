@@ -46,6 +46,7 @@ def collect():
         for default in [machine["default_print_profile"], *machine["default_filament_profile"]]:
             require(name in presets[default]["compatible_printers"], default)
         require(machine["gcode_flavor"] == "klipper", name)
+        require(machine["printer_agent"] == "moonraker", name)
     require(len(families) == 1 and all(v == {"0.4", "0.6"} for v in families.values()),
             "The printer needs matching 0.4 and 0.6 variants")
 

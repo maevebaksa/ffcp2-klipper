@@ -10,6 +10,7 @@
   "printer_variant": "0.4",
   "printer_technology": "FFF",
   "gcode_flavor": "klipper",
+  "printer_agent": "moonraker",
   "use_relative_e_distances": "1",
   "single_extruder_multi_material": "0",
   "manual_filament_change": "0",
