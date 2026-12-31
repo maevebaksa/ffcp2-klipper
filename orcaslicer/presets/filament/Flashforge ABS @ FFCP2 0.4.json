@@ -10,9 +10,8 @@
   ],
   "filament_id": "FCP41",
   "compatible_printers": [
-    "Flashforge Creator Pro 2 IDEX 0.4 nozzle - Klipper",
-    "Flashforge Creator Pro 2 COPY 0.4 nozzle - Klipper",
-    "Flashforge Creator Pro 2 MIRROR 0.4 nozzle - Klipper"
+    "Flashforge Creator Pro 2 0.4 nozzle - Klipper",
+    "_local/ffcp2-klipper/Flashforge Creator Pro 2 0.4 nozzle - Klipper"
   ],
   "filament_vendor": [
     "Flashforge"
