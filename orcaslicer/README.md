@@ -41,6 +41,12 @@ The display model uses an approximate 231 × 154 mm plate centered on the shared
 
 The presets use [the repository macros](../config/macros.cfg) for homing, heating, tool selection, fans and shutdown. Parallel starts first call `START_PRINT` in independent mode with T0. After T1 reaches temperature, the slicer positions the two heads and issues Klipper's `SET_DUAL_CARRIAGE` and `SYNC_EXTRUDER_MOTION` commands. This preserves full-bed coordinates for Orca's previews. The separate manual COPY and MIRROR macros use a different origin. Do not run them before these jobs. No firmware edits are needed.
 
+## Tool-change heating
+
+In Prepare, switch Process to Advanced, then open **Multimaterial → Ooze prevention → Preheat time**. All four process presets use 120 seconds, the maximum in OrcaSlicer 2.5.5. Ooze prevention stays enabled with a −15 °C standby delta. Re-slice existing projects. Short sections may provide less preheat time.
+
+The optional FFCP2 swap macro on Maeve's printer accepts a ±4 °C window for the first matching M109 after an in-print IDEX tool change. The ZIPs only change slicer behavior. Stock Klipper still waits for the temperature to settle.
+
 ## Settings and verification
 
 Filament controls temperatures, cooling, flow, volumetric limits and retraction. PETG starts at 230 °C for compatibility with the repository's stock macro limit. Process controls geometry, speed, first-layer multiplier and support gaps using the previous PLA quality defaults. Review gaps for soluble support interfaces. Sources include the [FlashPrint 5.8.2 presets](https://github.com/AkiraNorthstar/FlashPrint-Profiles/tree/main/FlashPrint/5.8.2/Creator_Pro_2) and the [FFCP2 conversion guide](https://wiki.evilazrael.de/en/flashforge-creator-pro-2).

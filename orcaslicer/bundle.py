@@ -56,6 +56,8 @@ def collect():
         targets = set(preset["compatible_printers"])
         require(targets and targets <= machines.keys(), name)
         if preset["type"] == "process":
+            require(preset["ooze_prevention"] == "1" and preset["preheat_time"] == "120", name)
+            require(preset["standby_temperature_delta"] == "-15", name)
             require(preset["raft_layers"] == "0", name)
             require(all(machines[t]["printer_variant"] == preset["line_width"] for t in targets), name)
             require(not any(k.startswith(("filament_", "nozzle_temperature")) for k in preset), name)

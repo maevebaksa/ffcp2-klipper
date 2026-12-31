@@ -45,6 +45,7 @@
   "min_skirt_length": "8.08",
   "enable_prime_tower": "0",
   "ooze_prevention": "1",
+  "preheat_time": "120",
   "standby_temperature_delta": "-15",
   "gcode_label_objects": "0",
   "accel_to_decel_enable": "0",
