@@ -50,6 +50,8 @@ All options require the matching Klippy module. Installing one replaces the orig
 
 ## Slicer and controls
 
+[Download OrcaSlicer presets](https://github.com/maevebaksa/ffcp2-klipper/raw/refs/heads/main/orcaslicer/FFCP2-Orca-Klipper.zip) for both nozzle sizes or view the [import and upgrade instructions](orcaslicer/README.md). Choose a material under Filament and a quality under Process. All included processes have rafts off.
+
 - T0 is right, T1 is left. Use relative extrusion (M83). X homing returns to T0 and restores independent extrusion. M106/M107 support P0 and P1. G12 wipes the active independent tool. Automatic wiping defaults off.
 - The original full-relative coordinate convention is retained. Parks are X251 and X-23. With a 38 mm separation, the shared theoretical X interval is 15 to 213 mm before trim. Check physical bed edges and clips. Travel limits include parking space.
 - Example single-tool start is `START_PRINT BED_TEMP=60 EXTRUDER_TEMP=200 START_EXTRUDER=1 IDEX_MODE=IDEX`. Use `END_PRINT` to turn off heaters and fans, lift if homed, home X and release motors.
