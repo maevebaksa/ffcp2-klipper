@@ -1,0 +1,142 @@
+{
+  "type": "process",
+  "name": "FFCP2 0.4 - Fast 0.30 mm",
+  "from": "User",
+  "version": "2.5.5.0",
+  "inherits": "",
+  "is_custom_defined": "1",
+  "print_settings_id": "FFCP2 0.4 - Fast 0.30 mm",
+  "compatible_printers": [
+    "Flashforge Creator Pro 2 IDEX 0.4 nozzle - Klipper",
+    "Flashforge Creator Pro 2 COPY 0.4 nozzle - Klipper",
+    "Flashforge Creator Pro 2 MIRROR 0.4 nozzle - Klipper"
+  ],
+  "layer_height": "0.3",
+  "initial_layer_print_height": "0.3",
+  "line_width": "0.4",
+  "wall_generator": "classic",
+  "wall_loops": "2",
+  "top_shell_layers": "3",
+  "bottom_shell_layers": "3",
+  "bottom_shell_thickness": "0",
+  "top_shell_thickness": "0",
+  "sparse_infill_density": "10%",
+  "sparse_infill_pattern": "rectilinear",
+  "infill_direction": "45",
+  "infill_wall_overlap": "15%",
+  "infill_combination": "0",
+  "infill_combination_max_layer_height": "0.6",
+  "first_layer_flow_ratio": "1.05505",
+  "enable_support": "0",
+  "support_top_z_distance": "0.2",
+  "support_bottom_z_distance": "0.2",
+  "support_object_xy_distance": "0.35",
+  "support_base_pattern_spacing": "2",
+  "support_interface_top_layers": "0",
+  "support_interface_bottom_layers": "0",
+  "raft_layers": "0",
+  "raft_expansion": "5",
+  "raft_first_layer_expansion": "0",
+  "raft_first_layer_density": "40%",
+  "raft_contact_distance": "0.15",
+  "brim_type": "no_brim",
+  "skirt_loops": "1",
+  "skirt_distance": "5",
+  "skirt_speed": "20",
+  "skirt_height": "1",
+  "min_skirt_length": "5.99",
+  "enable_prime_tower": "0",
+  "ooze_prevention": "1",
+  "standby_temperature_delta": "-15",
+  "gcode_label_objects": "0",
+  "accel_to_decel_enable": "0",
+  "print_sequence": "by layer",
+  "notes": "Print directly on the bed with a one-loop skirt. Choose material in Filament. Set support gaps for the actual interface material before enabling supports.",
+  "initial_layer_speed": [
+    "10"
+  ],
+  "initial_layer_infill_speed": [
+    "10"
+  ],
+  "initial_layer_travel_speed": [
+    "70"
+  ],
+  "outer_wall_speed": [
+    "15"
+  ],
+  "inner_wall_speed": [
+    "49"
+  ],
+  "small_perimeter_speed": [
+    "15"
+  ],
+  "top_surface_speed": [
+    "49"
+  ],
+  "internal_solid_infill_speed": [
+    "49"
+  ],
+  "sparse_infill_speed": [
+    "70"
+  ],
+  "gap_infill_speed": [
+    "49"
+  ],
+  "travel_speed": [
+    "100"
+  ],
+  "bridge_speed": [
+    "56"
+  ],
+  "internal_bridge_speed": [
+    "56"
+  ],
+  "support_speed": [
+    "49"
+  ],
+  "support_interface_speed": [
+    "49"
+  ],
+  "enable_overhang_speed": [
+    "0"
+  ],
+  "default_acceleration": [
+    "1000"
+  ],
+  "outer_wall_acceleration": [
+    "500"
+  ],
+  "inner_wall_acceleration": [
+    "1000"
+  ],
+  "initial_layer_acceleration": [
+    "300"
+  ],
+  "top_surface_acceleration": [
+    "500"
+  ],
+  "travel_acceleration": [
+    "1500"
+  ],
+  "default_jerk": [
+    "0"
+  ],
+  "outer_wall_jerk": [
+    "0"
+  ],
+  "inner_wall_jerk": [
+    "0"
+  ],
+  "top_surface_jerk": [
+    "0"
+  ],
+  "travel_jerk": [
+    "0"
+  ],
+  "infill_jerk": [
+    "0"
+  ],
+  "initial_layer_jerk": [
+    "0"
+  ]
+}

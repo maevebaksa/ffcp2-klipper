@@ -1,0 +1,138 @@
+{
+  "type": "filament",
+  "name": "Flashforge PVA T0 @ FFCP2 0.4",
+  "from": "User",
+  "version": "2.5.5.0",
+  "inherits": "",
+  "is_custom_defined": "1",
+  "filament_settings_id": [
+    "Flashforge PVA T0 @ FFCP2 0.4"
+  ],
+  "filament_id": "FCP44",
+  "compatible_printers": [
+    "Flashforge Creator Pro 2 IDEX 0.4 nozzle - Klipper"
+  ],
+  "filament_vendor": [
+    "Flashforge"
+  ],
+  "filament_type": [
+    "PVA"
+  ],
+  "filament_density": [
+    "1.23"
+  ],
+  "filament_diameter": [
+    "1.75"
+  ],
+  "filament_flow_ratio": [
+    "1.09"
+  ],
+  "filament_max_volumetric_speed": [
+    "6"
+  ],
+  "filament_retraction_length": [
+    "2.7"
+  ],
+  "filament_retraction_speed": [
+    "35"
+  ],
+  "filament_deretraction_speed": [
+    "35"
+  ],
+  "filament_retract_length_toolchange": [
+    "2.7"
+  ],
+  "nozzle_temperature": [
+    "210"
+  ],
+  "nozzle_temperature_initial_layer": [
+    "210"
+  ],
+  "nozzle_temperature_range_high": [
+    "235"
+  ],
+  "nozzle_temperature_range_low": [
+    "195"
+  ],
+  "fan_min_speed": [
+    "100"
+  ],
+  "fan_max_speed": [
+    "100"
+  ],
+  "close_fan_the_first_x_layers": [
+    "1"
+  ],
+  "full_fan_speed_layer": [
+    "2"
+  ],
+  "enable_overhang_bridge_fan": [
+    "1"
+  ],
+  "overhang_fan_speed": [
+    "100"
+  ],
+  "additional_cooling_fan_speed": [
+    "0"
+  ],
+  "slow_down_layer_time": [
+    "5"
+  ],
+  "slow_down_min_speed": [
+    "5"
+  ],
+  "enable_pressure_advance": [
+    "0"
+  ],
+  "filament_start_gcode": [
+    ""
+  ],
+  "filament_end_gcode": [
+    ""
+  ],
+  "filament_soluble": [
+    "1"
+  ],
+  "filament_is_support": [
+    "1"
+  ],
+  "filament_notes": [
+    "FlashPrint 5.8.2 Creator Pro 2. Verify flow and retraction on your hardware."
+  ],
+  "hot_plate_temp": [
+    "50"
+  ],
+  "hot_plate_temp_initial_layer": [
+    "50"
+  ],
+  "cool_plate_temp": [
+    "50"
+  ],
+  "cool_plate_temp_initial_layer": [
+    "50"
+  ],
+  "eng_plate_temp": [
+    "50"
+  ],
+  "eng_plate_temp_initial_layer": [
+    "50"
+  ],
+  "textured_plate_temp": [
+    "50"
+  ],
+  "textured_plate_temp_initial_layer": [
+    "50"
+  ],
+  "textured_cool_plate_temp": [
+    "50"
+  ],
+  "textured_cool_plate_temp_initial_layer": [
+    "50"
+  ],
+  "supertack_plate_temp": [
+    "50"
+  ],
+  "supertack_plate_temp_initial_layer": [
+    "50"
+  ]
+}
