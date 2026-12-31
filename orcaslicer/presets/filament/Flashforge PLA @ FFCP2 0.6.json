@@ -10,8 +10,7 @@
   ],
   "filament_id": "FCP60",
   "compatible_printers": [
-    "Flashforge Creator Pro 2 0.6 nozzle - Klipper",
-    "_local/ffcp2-klipper/Flashforge Creator Pro 2 0.6 nozzle - Klipper"
+    "FFCP2 Klipper 0.6 nozzle"
   ],
   "filament_vendor": [
     "Flashforge"

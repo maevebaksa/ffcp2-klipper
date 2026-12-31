@@ -1,17 +1,24 @@
 # Flashforge Creator Pro 2 · OrcaSlicer
 
-[Download the combined ZIP](https://github.com/maevebaksa/ffcp2-klipper/raw/refs/heads/main/orcaslicer/FFCP2-Orca-Klipper.zip) for OrcaSlicer 2.5.5. One printer family includes both nozzle sizes and all three plate modes. Rafts and brims are off. A one-loop skirt primes the nozzle.
+[Download FFCP2-Windows.zip](https://github.com/maevebaksa/ffcp2-klipper/raw/refs/heads/main/orcaslicer/FFCP2-Windows.zip) for Windows and OrcaSlicer 2.5.x. Includes both nozzle sizes, the bed model and a plain 10 mm grid. Rafts and brims are off. A one-loop skirt primes the nozzle.
 
 ![FFCP2 bed with a plain 10 mm grid](bed/preview.jpg)
 
-## Set up a plate
+## Windows setup
 
-1. In **File → Import → Import Configs**, select the ZIP without extracting it. Select **Flashforge Creator Pro 2 0.4 nozzle - Klipper** or its 0.6 mm variant. Match the installed nozzle diameter on both heads.
-2. **Right-click the mode icon beside the plate** and choose **Primary**, **Copy** or **Mirror**. Left-click cycles through the choices. The selection is saved with each plate. [OrcaSlicer mode guide](https://www.orcaslicer.com/wiki/guides/idex_iqex_parallel_printing)
+1. In Explorer, **Extract All** to `C:\Users\Public\FFCP2`. Check that `FFCP2-grid-10mm.svg`, `FFCP2.stl` and `FFCP2-User-Presets.zip` are directly inside that folder. Keep the SVG and STL there.
+2. In Orca, choose **File → Import → Import Configs** and select **FFCP2-User-Presets.zip** inside that folder. Leave this inner ZIP intact. Back up any local changes before overwriting matching presets.
+3. Open a new project. Under **User presets**, select **FFCP2 Klipper 0.4 nozzle** or **FFCP2 Klipper 0.6 nozzle**. From then on, use the nozzle dropdown. Both presets must stay installed for that selector to work. Match the nozzle diameter on both heads.
+4. Check the plain grid and mode menu. To retire the old installation, save any local edits, then open **☰ → Preset Bundle**, right-click **Flashforge Creator Pro 2 - Klipper** and choose **Delete bundle**. Reopen Orca. Older projects may still have the previous printer selected. Switch those projects to the new user preset.
+
+**Other locations and operating systems** — Import [FFCP2-Orca-Klipper.zip](https://github.com/maevebaksa/ffcp2-klipper/raw/refs/heads/main/orcaslicer/FFCP2-Orca-Klipper.zip) directly. This version leaves the custom bed paths empty. To add the bed or correct a missing grid, save the [model](bed/FFCP2.stl) and [texture](bed/FFCP2-grid-10mm.svg) locally. For each nozzle, edit the printer, open **Printable area → Set**, load the STL under **Model** and the SVG under **Texture**, and save. Leave the printable dimensions unchanged.
+
+## Choose IDEX, Copy or Mirror
+
+1. In **Prepare**, look along the right edge of the build plate. Right-click the **chess knight** just below the up arrow. Choose **Primary** for ordinary IDEX, **Copy** or **Mirror**. Left-click cycles through the modes. Orca saves this choice per plate. [See the menu in Orca's guide](https://www.orcaslicer.com/wiki/guides/idex_iqex_parallel_printing#choosing-a-mode-for-a-plate).
+2. If the icon is missing, zoom out to see the full plate, check the selected printer and start a new project with that printer. The tested release is OrcaSlicer 2.5.5.
 3. Choose the material under **Filament** and the quality under **Process**. For Copy or Mirror, put the same material in both heads, select the same preset for both slots, and assign the model to slot 1 only. Arrange one part on the right. Orca shows the second part automatically.
 4. Inspect the first layer and the full preview. Check the indicated carriage separation and nozzle leveling on the printer before the first synchronized print. Start small and supervise the first run.
-
-**Upgrading** — The previous printer presets had IDEX, COPY or MIRROR in their names. Importing the new bundle leaves those entries intact. Back up local edits and select the new printer and process in existing projects. Remove old presets only after checking the new ones.
 
 | Plate mode | Use | Placement |
 | --- | --- | --- |
@@ -30,7 +37,7 @@ Orca numbers the slots from 1. Slot 1 is Klipper T0 on the right. Slot 2 is T1 o
 
 ## Bed and motion
 
-Both nozzle variants include a [bed STL](bed/FFCP2.stl) and [SVG surface](bed/FFCP2.svg). If either is missing after import, download these two files and select them under the printer's printable-area settings as Model and Texture. Keep the existing printable area. The display model uses an approximate 231 × 154 mm plate centered on the shared 198 × 148 mm region. The 10 mm grid has a slightly heavier line every 50 mm. The plate outline, edge details, thickness and knobs are illustrative. Do not use the STL for manufacturing.
+The display model uses an approximate 231 × 154 mm plate centered on the shared 198 × 148 mm region. The 10 mm grid has a slightly heavier line every 50 mm. The plate outline, edge details, thickness and knobs are illustrative. Do not use the STL for manufacturing.
 
 The presets use [the repository macros](../config/macros.cfg) for homing, heating, tool selection, fans and shutdown. Parallel starts first call `START_PRINT` in independent mode with T0. After T1 reaches temperature, the slicer positions the two heads and issues Klipper's `SET_DUAL_CARRIAGE` and `SYNC_EXTRUDER_MOTION` commands. This preserves full-bed coordinates for Orca's previews. The separate manual COPY and MIRROR macros use a different origin. Do not run them before these jobs. No firmware edits are needed.
 
@@ -40,4 +47,4 @@ Filament controls temperatures, cooling, flow, volumetric limits and retraction.
 
 Tested with OrcaSlicer 2.5.5 in command-line mode and Klipper in offline file-output mode with simulated MCU pins and sensors. These checks cover generated G-code and motion limits. GUI import, real clearances, temperature accuracy and print quality still need hardware verification.
 
-Edit [the presets](presets/) and run `python3 orcaslicer/bundle.py` from the repository root to rebuild. Use `python3 orcaslicer/bundle.py --check` to verify the ZIP against the sources. Run [model.py](bed/model.py) with CadQuery 2.7 to regenerate the STL.
+Edit [the presets](presets/) and run `python3 orcaslicer/bundle.py` from the repository root to rebuild. Use `python3 orcaslicer/bundle.py --check` to verify both ZIPs against the sources. Run [model.py](bed/model.py) with CadQuery 2.7 to regenerate the STL.

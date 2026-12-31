@@ -1,12 +1,12 @@
 {
   "type": "machine",
-  "name": "Flashforge Creator Pro 2 0.4 nozzle - Klipper",
+  "name": "FFCP2 Klipper 0.4 nozzle",
   "from": "User",
   "version": "2.5.5.0",
   "inherits": "",
   "is_custom_defined": "1",
-  "printer_settings_id": "Flashforge Creator Pro 2 0.4 nozzle - Klipper",
-  "printer_model": "Flashforge Creator Pro 2",
+  "printer_settings_id": "FFCP2 Klipper 0.4 nozzle",
+  "printer_model": "FFCP2 Klipper",
   "printer_variant": "0.4",
   "printer_technology": "FFF",
   "gcode_flavor": "klipper",
@@ -193,5 +193,7 @@
     "",
     "",
     ""
-  ]
+  ],
+  "bed_custom_texture": "",
+  "bed_custom_model": ""
 }

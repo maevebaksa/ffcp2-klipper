@@ -7,8 +7,7 @@
   "is_custom_defined": "1",
   "print_settings_id": "FFCP2 0.4 - Fast 0.30 mm",
   "compatible_printers": [
-    "Flashforge Creator Pro 2 0.4 nozzle - Klipper",
-    "_local/ffcp2-klipper/Flashforge Creator Pro 2 0.4 nozzle - Klipper"
+    "FFCP2 Klipper 0.4 nozzle"
   ],
   "layer_height": "0.3",
   "initial_layer_print_height": "0.3",

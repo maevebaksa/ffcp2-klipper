@@ -1,13 +1,17 @@
 """Check the local OrcaSlicer presets and build a deterministic import ZIP."""
 
 import argparse
+from io import BytesIO
 import json
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
 PRESETS = ROOT / "presets"
-BUNDLE = ROOT / "FFCP2-Orca-Klipper.zip"
+PORTABLE = ROOT / "FFCP2-Orca-Klipper.zip"
+WINDOWS = ROOT / "FFCP2-Windows.zip"
+WIN_DIR = "C:/Users/Public/FFCP2"
+BED = {"bed_custom_texture": "FFCP2-grid-10mm.svg", "bed_custom_model": "FFCP2.stl"}
 IDS = {"machine": "printer_settings_id", "filament": "filament_settings_id",
        "process": "print_settings_id"}
 
@@ -30,7 +34,7 @@ def collect():
             require(preset["type"] == kind and preset[key] == expected, path)
             require(not preset.get("inherits"), path)
             presets[name] = preset
-            entries[path.relative_to(PRESETS).as_posix()] = raw
+            entries[path.name] = raw
 
     machines = {name: p for name, p in presets.items() if p["type"] == "machine"}
     require(len(machines) == 2, "Expected two nozzle variants")
@@ -48,52 +52,67 @@ def collect():
     for name, preset in presets.items():
         if preset["type"] == "machine":
             continue
-        targets = {name.removeprefix("_local/ffcp2-klipper/") for name in preset["compatible_printers"]}
+        targets = set(preset["compatible_printers"])
         require(targets and targets <= machines.keys(), name)
         if preset["type"] == "process":
             require(preset["raft_layers"] == "0", name)
             require(all(machines[t]["printer_variant"] == preset["line_width"] for t in targets), name)
             require(not any(k.startswith(("filament_", "nozzle_temperature")) for k in preset), name)
-    # Orca installs these paths only from a named bundle. The keys must exactly
-    # match the printer JSON paths and the numbered bed folders in the ZIP.
-    manifest = {
-        "id": "ffcp2-klipper",
-        "name": "Flashforge Creator Pro 2 - Klipper",
-        "version": "1.0.0",
-        "description": "Primary, Copy and Mirror plate modes with 0.4 and 0.6 mm nozzles",
-        "printer_asset": {},
-    }
-    for kind, label in (("machine", "printer"), ("process", "print"), ("filament", "filament")):
-        manifest[label + "_presets"] = [n for n, item in presets.items() if item["type"] == kind]
-    for index, (name, machine) in enumerate(machines.items()):
+    for name, machine in machines.items():
         require(machine["is_imex"] == "1" and machine["imex_tool_layout"] == "front-right", name)
         require(machine["imex_mode_names"] == ["primary", "Copy", "Mirror"], name)
         require(machine["imex_mode_active_tools"] == ["0:P", "0:P,1:C", "0:P,1:M"], name)
         require(machine["printable_area"] == ["15x0", "213x0", "213x148", "15x148"], name)
-        key = "machine/" + name + ".json"
-        assets = manifest["printer_asset"][key] = {}
-        for slot, ext in (("model", ".stl"), ("texture", ".svg")):
-            path = f"bed/{index}/{slot}{ext}"
-            assets["bed_custom_" + slot] = path
-            entries[path] = (ROOT / "bed" / ("FFCP2" + ext)).read_bytes()
-    entries["bundle_structure.json"] = (json.dumps(manifest, indent=2) + "\n").encode()
+        require(all(machine[key] == "" for key in BED), name)
     return entries
+
+
+def pack(entries):
+    # Only preset JSON belongs in an import ZIP. A bundle_structure.json
+    # would move these presets to a separate submenu in Orca.
+    stream = BytesIO()
+    with ZipFile(stream, "w") as archive:
+        for name, data in entries.items():
+            archive.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
+    return stream.getvalue()
+
+
+def windows_files(entries):
+    # Windows users extract to WIN_DIR before importing the inner ZIP.
+    configured = entries.copy()
+    for name, data in entries.items():
+        preset = json.loads(data)
+        if preset["type"] == "machine":
+            for option, filename in BED.items():
+                preset[option] = f"{WIN_DIR}/{filename}"
+            configured[name] = (json.dumps(preset, indent=2) + "\n").encode()
+    files = {"FFCP2-User-Presets.zip": pack(configured)}
+    for filename in BED.values():
+        files[filename] = (ROOT / "bed" / filename).read_bytes()
+    return files
+
+
+def verify(source, entries):
+    with ZipFile(source) as archive:
+        require(archive.namelist() == list(entries), "File list changed. Rebuild the ZIPs.")
+        for name, data in entries.items():
+            if name.endswith(".zip"):
+                with ZipFile(BytesIO(data)) as expected:
+                    verify(BytesIO(archive.read(name)), {k: expected.read(k) for k in expected.namelist()})
+            else:
+                require(archive.read(name) == data, f"Rebuild the ZIPs for {name}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Verify the checked-in archive without writing it")
+    parser.add_argument("--check", action="store_true", help="Verify both downloads without writing")
     args = parser.parse_args()
     entries = collect()
-    if not args.check:
-        with ZipFile(BUNDLE, "w") as archive:
-            for name, data in entries.items():
-                archive.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
-    with ZipFile(BUNDLE) as archive:
-        require(archive.namelist() == list(entries), "Preset list changed. Rebuild the ZIP.")
-        for name, data in entries.items():
-            require(archive.read(name) == data, f"Rebuild the ZIP for {name}")
-    print(f"Verified {len(entries)} entries in {BUNDLE.name}")
+    for path, files in [(PORTABLE, entries), (WINDOWS, windows_files(entries))]:
+        if not args.check:
+            path.write_bytes(pack(files))
+        verify(path, files)
+        print(f"Verified {path.name}")
 
 
 if __name__ == "__main__":
